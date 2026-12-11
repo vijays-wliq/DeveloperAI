@@ -10,14 +10,13 @@
 > findings hides them.
 >
 > Works on its own for any HTML or WordPress site — built with any of the skills
-> (`PROJECT-BOOTSTRAP.md`, `CLAUDE-WORDPRESS-CONVERSION-EXPERT.md`,
-> `CLAUDE-ELEMENTOR-WORDPRESS-CONVERSION-EXPERT.md`, the Master skill,
-> `wordpress_theme_developer_brief.md`) or by hand.
+> (`html/skill.md`, `wordpress/skill.md` (ACF), `elementor/skill.md`, `MasterWP/skill.md`,
+> `theme/skill.md`) or by hand.
 
 **How to use it:**
 
 ```
-Read CLAUDE-QA.md and QA this site.
+Read QA/skill.md and QA this site.
 Site: <URL>   Design: <Figma URL or Design/ PDF>   Requirements: <SOW / doc>
 ```
 
@@ -69,11 +68,11 @@ question per message**, wait for the answer, then show one summary to confirm be
 
 | Built with | Also add its QA list |
 |---|---|
-| `PROJECT-BOOTSTRAP.md` | generated `HTML/CLAUDE.md` §9 section checklist + §10 final round |
-| `CLAUDE-WORDPRESS-CONVERSION-EXPERT.md` | §70 final QA, §102 importer QA, §119 verify |
-| `CLAUDE-ELEMENTOR-WORDPRESS-CONVERSION-EXPERT.md` | §128 Elementor QA, §129 DoD, §146–§148 lessons / bug library / sign-off |
-| Master skill | A9.9, B70, the chosen builder's QA (E1–E6), F1, F2 |
-| `wordpress_theme_developer_brief.md` | Phase 7 QA, Phase 8 update-safety test |
+| `html/skill.md` (HTML) | generated `HTML/CLAUDE.md` §9 section checklist + §10 final round |
+| `wordpress/skill.md` (ACF) | §70 final QA, §102 importer QA, §119 verify |
+| `elementor/skill.md` | §128 Elementor QA, §129 DoD, §146–§148 lessons / bug library / sign-off |
+| `MasterWP/skill.md` | A9.9, B70, the chosen builder's QA (E1–E6), F1, F2 |
+| `theme/skill.md` | Phase 7 QA, Phase 8 update-safety test |
 
   Mark an item that does not apply to this project as **n/a + why** — never just skip it.
 
@@ -160,7 +159,24 @@ Every line gets an owner in `QA-CHECKLIST.md`: **HTML / front-end**, **WordPress
   correctly.
 - SEO plugin (Yoast / Rank Math) installed and configured; clean URLs with relevant keywords; XML
   sitemap generated.
+- Canonical, Open Graph / Twitter tags on every page; JSON-LD structured data valid (zero errors
+  in the Rich Results Test) and matching what is visible on the page — no invented ratings,
+  addresses or FAQs.
+- `robots.txt` allows the site and AI crawlers (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot,
+  Google-Extended, Applebot-Extended), blocks no CSS / JS / images, and lists the sitemap;
+  "Discourage search engines" is off on live. `/llms.txt` loads and lists the key pages.
+- **Pre-rendered:** view-source (or Chrome with JS disabled) shows every page's full content,
+  title, meta and JSON-LD — nothing a crawler needs is loaded by JS.
 - **Team:** submitting the sitemap to search engines (SEO team).
+
+### E2. Security
+- Security headers on the front end (DevTools → Network → the page → Headers):
+  `Content-Security-Policy` (or `-Report-Only` with the reason noted), `X-Content-Type-Options`,
+  `X-Frame-Options` / `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy`, HSTS on HTTPS.
+- Zero CSP violations in the console on every template; `wp-admin` and the page-builder editor
+  still work.
+- `npm audit` → `found 0 vulnerabilities` for any `package.json` in the project (`composer audit`
+  clean too); no `node_modules`, `.env`, keys or debug output on the live site.
 
 ### F. Performance
 - Page load time is acceptable; unused CSS and JS removed or deferred; images lazy-loaded where it

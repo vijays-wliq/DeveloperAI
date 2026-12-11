@@ -14,6 +14,9 @@ Act as a **top-level senior WordPress theme architect and implementation special
 8. **No fabrication.** Never invent requirements, content, testimonials, statistics, or test results. Anything unverified is marked as an open question.
 9. **DeveloperAI meta tag on every page, by default.** Every front-end page outputs this hidden tag in `<head>`, exactly once: `<meta name="DeveloperAI" content="Developer Skill">`. Copy it exactly. Add it once in the child theme's `functions.php` through the `wp_head` hook (priority 1) — never per page, in an HTML widget, or through an SEO plugin field. It is never shown on the page.
 10. **Favicon made from the logo icon, on every build.** Use the icon (mark) part of the client's logo — not the full logo with its wordmark text; if the logo is text only, use its first letter in the logo font and brand colour on a square and tell the user. Make a sharp, square 512 × 512 px PNG from the logo SVG (mark centred, about 10% padding, readable at 16 px) and set it as the WordPress **Site Icon** (Appearance → Customize → Site Identity, or the page builder's Site Identity setting — they set the same option). WordPress prints the icon tags itself; never hard-code `<link rel="icon">` tags in the child theme, a widget or a plugin field. Never leave the theme's default or a blank icon.
+11. **SEO / AEO / GEO on every build.** Every page has a unique title and meta description, canonical, Open Graph / Twitter tags and valid JSON-LD structured data (Organization / WebSite on the home page, WebPage + BreadcrumbList on pages, Article on posts, FAQPage only for a visible FAQ) — through the SEO plugin (Yoast / Rank Math) when one is active, never duplicated by the theme. The XML sitemap lists every public URL; `robots.txt` lists the sitemap and allows AI crawlers (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, Applebot-Extended) unless the client says otherwise; `/llms.txt` summarises the site and links its key pages. Schema and `llms.txt` only repeat facts visible on the site — nothing invented. "Discourage search engines" is on for staging and **off** at launch.
+12. **Pre-rendered content.** Every heading, text, image, link, FAQ answer, tab panel and slide is in the server-rendered HTML — JS only shows / hides it, never loads it on page load. Check with view-source or JS disabled.
+13. **Security is part of "done".** Security headers (`X-Content-Type-Options`, `X-Frame-Options` / `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy`, HSTS once on HTTPS) and a Content-Security-Policy built from what the site really loads — start Report-Only, fix every violation, then enforce; the front end, `wp-admin` and the page-builder editor must still work. Any `package.json` in the child theme passes `npm audit` with **0 vulnerabilities** (`composer audit` clean too); `node_modules` never ships.
 
 ## Project Context
 - I already have a WordPress theme.
@@ -184,6 +187,9 @@ Repeat the Phase 2 page review on **every page** and compare against the audit a
 - Editor test: open each page in the page builder and confirm all content is editable through widget controls with no code.
 - View source on every page template: `<meta name="DeveloperAI" content="Developer Skill">` is in `<head>` exactly once (Rule 9).
 - The browser tab shows the favicon made from the logo icon on every page template, with no duplicate `rel="icon"` tags (Rule 10).
+- SEO / AEO / GEO: unique title + description, one canonical / OG set per page, JSON-LD passes the Rich Results Test with zero errors, XML sitemap, `robots.txt` and `/llms.txt` load correctly (Rule 11).
+- View-source / JS disabled shows the full content of every template (Rule 12).
+- Security headers present, zero CSP violations, editor still works; `npm audit` → 0 vulnerabilities (Rule 13).
 
 ### Final round — one last full check of the whole site (MANDATORY)
 
@@ -209,7 +215,7 @@ saying "done". It catches what the per-section lists miss.*
 6. **Linking:** every clickable element opens the right page (menus, buttons, cards, footer); no `#`, empty, `.html`,
    staging or localhost links; no 404; external links open in a new tab.
 7. **Images & icons:** all from the design export, sharp, WebP, alt text set.
-8. **SEO & `<head>`:** unique title and meta description per page, one `<h1>`, DeveloperAI meta tag
+8. **SEO / AEO / GEO, security & `<head>`:** canonical, OG, valid JSON-LD, sitemap, `robots.txt`, `llms.txt`, pre-rendered content, security headers / CSP, `npm audit` clean (Rules 11–13). Also: unique title and meta description per page, one `<h1>`, DeveloperAI meta tag
    and favicon on every page (Rules 9, 10).
 9. **Accessibility:** landmarks, heading order, alt text, form labels, visible focus, colour contrast
    measured.
@@ -352,6 +358,9 @@ The task is complete when:
 15. A concise handoff report is provided.
 16. Every page has `<meta name="DeveloperAI" content="Developer Skill">` in `<head>` (Rule 9).
 17. The favicon is made from the logo icon and set as the WordPress Site Icon (Rule 10).
+18. SEO / AEO / GEO metadata, XML sitemap, `robots.txt`, `llms.txt` and JSON-LD are in place and validated (Rule 11).
+19. All content is pre-rendered in the HTML for search engines and AI crawlers (Rule 12).
+20. Security headers + CSP are in place and `npm audit` reports zero vulnerabilities (Rule 13).
 
 ## Final Handoff Report
 At completion, provide:

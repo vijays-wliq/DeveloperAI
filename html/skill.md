@@ -1,7 +1,7 @@
 # PROJECT BOOTSTRAP — Figma → Design System → CLAUDE.md
 
 **What this file is:** a one-time setup instruction set. Drop it into an **empty project folder**
-next to a Figma design, tell Claude to run it, and it produces a complete, token-driven front-end
+next to a Figma design (as `HTML/skill.md` — the repo's `html/skill.md`), tell Claude to run it, and it produces a complete, token-driven front-end
 starter — `vendor.css`, `global.html`, `CLAUDE.md`, folder structure — with every colour, font,
 font-size, spacing value, radius and breakpoint **auto-detected from the Figma file**.
 
@@ -10,7 +10,7 @@ After it runs, `CLAUDE.md` becomes the project's law and this file is no longer 
 **How to use it:**
 
 ```
-Read PROJECT-BOOTSTRAP.md and run it.
+Read HTML/skill.md and run it.
 Figma: <paste figma.com URL, or point at a folder of design screenshots>
 ```
 
@@ -28,6 +28,11 @@ Figma: <paste figma.com URL, or point at a folder of design screenshots>
 | 5 | Build `global.html` style guide | `global.html` |
 | 6 | Generate the project's `CLAUDE.md` | `CLAUDE.md` |
 | 7 | Verify, then hand over | screenshot + summary |
+
+Every build also ships **SEO / AEO / GEO, pre-rendering and security** by default — per-page
+metadata, `sitemap.xml`, `robots.txt`, `llms.txt`, JSON-LD, content present in the raw HTML,
+CSP + security headers, and zero `npm audit` vulnerabilities (generated `CLAUDE.md` §1 rules 21–24
+and §11).
 
 **Do not skip Phase 3.** Everything downstream is built on those numbers; a wrong type scale
 caught at Phase 3 costs a minute, caught at page 6 costs a day.
@@ -408,6 +413,11 @@ the user answers. If they correct a value, update `TOKENS.md` and re-confirm onl
 ├── global.html                     living style guide + page index
 ├── CLAUDE.md                       generated in Phase 6
 ├── TOKENS.md                       generated in Phase 3
+├── 404.html                        noindex, never in sitemap.xml
+├── robots.txt                      crawl rules + Sitemap line (§11.3)
+├── sitemap.xml                     every public page (§11.2)
+├── llms.txt                        site summary for AI tools (§11.4)
+├── _headers / .htaccess            CSP + security headers for the host (§11.6)
 └── assets/
     ├── css/
     │   ├── vendor.css              GLOBAL ONLY — tokens, reset, typography, buttons, breakpoints
@@ -1107,6 +1117,18 @@ zero-padded; Page Name is the human name from the design; Link text is the filen
 20. **Every text comes from `Design/CONTENT.md`** (Phase 1A.0 step 5) — exact words, case and
     punctuation. Never retype copy from a screenshot, never write "Lorem ipsum" or made-up copy. A
     text marked `MISSING — ask` is asked, not invented.
+21. **Every page has full SEO / AEO / GEO metadata** — unique `<title>` and meta description,
+    canonical, robots meta, Open Graph + Twitter card, and JSON-LD structured data (§11.1, §11.5).
+    Metadata text comes from `Design/CONTENT.md` or the client; anything missing is listed, never
+    invented.
+22. **The site root has `sitemap.xml`, `robots.txt` and `llms.txt`**, kept in step with the page
+    index (§0.1). A new page is not done until it is in all three where it belongs (§11.2–§11.4).
+23. **All real content is in the raw HTML — pre-rendered.** Search engines and AI crawlers must see
+    every heading, text, link and image without running JS. Nothing is injected client-side that
+    a crawler needs (§11.7).
+24. **Security is part of "done"**: CSP and security headers for the host, no secrets in the code,
+    `rel="noopener noreferrer"` on new-tab links, and **zero `npm audit` vulnerabilities** in any
+    `package.json` the project has (§11.6, §11.8).
 
 ---
 
@@ -1457,6 +1479,9 @@ SLIDERS block **and** this table, never inline.
 - [ ] No horizontal scroll at 320px
 - [ ] The page `<head>` has `<meta name="DeveloperAI" content="Developer Skill">` (rule 18)
 - [ ] The page `<head>` has the favicon links, and the tab shows the logo icon (rule 19)
+- [ ] The page has its unique title, description, canonical, OG / Twitter tags and JSON-LD (rule 21, §11)
+- [ ] A new page is added to `sitemap.xml` and `llms.txt` (rule 22)
+- [ ] All the section's content is in the raw HTML, not injected by JS (rule 23, §11.7)
 
 ---
 
@@ -1484,11 +1509,14 @@ saying "done". It catches what the per-section lists miss.*
 6. **Linking:** every clickable element opens the right page (`.pages-nav` + every button, card and menu link); no `#`, empty,
    staging or localhost links; no 404 (every `.html` link opens an existing page); external links open in a new tab.
 7. **Images & icons:** all from the design export, sharp, WebP, alt text set.
-8. **SEO & `<head>`:** unique title and meta description per page, one `<h1>`, DeveloperAI meta tag
-   and favicon on every page (rules 18, 19).
+8. **SEO / AEO / GEO & `<head>`:** unique title and meta description per page, one `<h1>`,
+   DeveloperAI meta tag and favicon on every page (rules 18, 19); canonical, OG, JSON-LD valid;
+   `sitemap.xml`, `robots.txt`, `llms.txt` complete; every page pre-rendered (§11.9).
 9. **Accessibility:** landmarks, heading order, alt text, form labels, visible focus, colour contrast
    measured.
 10. **Performance:** pages load fast; no unused heavy assets; images correctly sized.
+10a. **Security:** CSP + security headers in place, zero CSP console errors, no secrets in the
+   code, `npm audit` → 0 vulnerabilities (§11.6, §11.8).
 11. **Browser:** **Chrome only** (latest version) — no Safari, Firefox or Edge testing, no real-device testing.
 
 **Rules**
@@ -1544,6 +1572,263 @@ Chrome — responsive **and** functionality.*
   pagination show the right content.
 - Featured images / thumbnails cropped well; videos play and are responsive.
 - Once live: every URL uses HTTPS.
+
+---
+
+## 11. SEO / AEO / GEO, pre-rendering & security (MANDATORY)
+
+*Built in from the first page, not bolted on at the end. **SEO** = ranking in search engines.
+**AEO** (answer engine optimisation) = being picked up for featured snippets, "People also ask"
+and voice answers. **GEO** (generative engine optimisation) = being read and cited by AI tools
+such as ChatGPT, Perplexity, Gemini and Claude. All three need the same base: clean HTML,
+complete metadata, structured data and pages a crawler can read without JS.*
+
+**Never invent data.** Titles, descriptions, business name, address, phone, opening hours,
+social links, ratings, prices and FAQs come from `Design/CONTENT.md` or the client. Anything
+missing goes into the handover report as `MISSING — ask`; it is never guessed.
+
+### 11.1 `<head>` metadata — every page
+
+Order inside `<head>`: charset → viewport → DeveloperAI tag (rule 18) → favicon (rule 19) → the
+block below → CSS.
+
+```html
+<title>{{ Page title }} | {{ Site name }}</title>
+<meta name="description" content="{{ 140–160 characters, unique per page }}">
+<link rel="canonical" href="https://{{ domain }}/{{ page }}.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ Site name }}">
+<meta property="og:title" content="{{ Page title }}">
+<meta property="og:description" content="{{ same as meta description }}">
+<meta property="og:url" content="https://{{ domain }}/{{ page }}.html">
+<meta property="og:image" content="https://{{ domain }}/assets/images/og/{{ page }}.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ what the image shows }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="{{ brand colour hex }}">
+```
+
+- Title 50–60 characters, description 140–160, both unique per page. Home page title leads with
+  the brand.
+- Canonical, `og:url` and sitemap URLs are **absolute** and identical (same protocol, `www` or not,
+  trailing form). Until the live domain is known, use `{{ domain }}` placeholders and list them as
+  `MISSING — ask`; never ship `localhost` or a staging URL as canonical.
+- OG image 1200 × 630 WebP in `assets/images/og/`, made from the page's hero export — not
+  a new design. One shared default OG image is fine if the design has none per page.
+- `global.html`, `404.html` and any test page get
+  `<meta name="robots" content="noindex, nofollow">` and no canonical.
+
+### 11.2 `sitemap.xml`
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://{{ domain }}/</loc>
+    <lastmod>{{ YYYY-MM-DD }}</lastmod>
+  </url>
+  <!-- one <url> per public page, same URL as its canonical -->
+</urlset>
+```
+
+- Every public page from the `.pages-nav` index, and nothing else: no `global.html`, `404.html`,
+  `qa-screenshots/`, drafts or noindex pages.
+- `<lastmod>` = the date the page last changed. Leave out `<priority>` and `<changefreq>`
+  (search engines ignore them).
+- Valid XML — open it in Chrome after every change.
+
+### 11.3 `robots.txt`
+
+```text
+User-agent: *
+Allow: /
+Disallow: /global.html
+Disallow: /qa-screenshots/
+Disallow: /Design/
+
+# AI search and answer engines — allowed by default (GEO)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /global.html
+
+Sitemap: https://{{ domain }}/sitemap.xml
+```
+
+- AI crawlers are **allowed by default**. If the client wants to opt out of AI training, ask
+  which bots to block — never decide it for them.
+- Never `Disallow` CSS, JS or images: Google needs them to render the page.
+- A staging site is blocked with `noindex` on every page (or HTTP auth), **not** with
+  `Disallow: /` copied to production. Check at launch that production robots.txt does not block
+  the site.
+
+### 11.4 `llms.txt` (GEO)
+
+A short Markdown file at the site root that tells AI tools what the site is and where the key
+pages are ([llmstxt.org](https://llmstxt.org) format):
+
+```markdown
+# {{ Site name }}
+
+> {{ One or two sentences: who the business is, what it offers, who it is for — from CONTENT.md }}
+
+{{ Optional: a few plain facts — location, service area, contact page. Facts only, no marketing. }}
+
+## Main pages
+- [Home](https://{{ domain }}/): {{ one-line description }}
+- [Services](https://{{ domain }}/services.html): {{ one-line description }}
+- [Contact](https://{{ domain }}/contact.html): {{ one-line description }}
+
+## Optional
+- [Blog](https://{{ domain }}/blog.html): {{ one-line description }}
+```
+
+- Every public page that matters is listed once, with the same absolute URL as its canonical.
+- Written only from `Design/CONTENT.md` — no claims, stats or awards that are not on the site.
+
+### 11.5 JSON-LD structured data (SEO + AEO + GEO)
+
+One `<script type="application/ld+json">` per page, at the end of `<head>`, using a single
+`@graph`. Every value must match text that is **visible on the page** — Google treats hidden or
+made-up schema as spam.
+
+| Page | Schema types |
+|---|---|
+| Home | `Organization` (or `LocalBusiness` subtype if it has an address / opening hours) + `WebSite` + `WebPage` |
+| Every other page | `WebPage` (or `AboutPage` / `ContactPage` / `CollectionPage`) + `BreadcrumbList` |
+| A page with a visible FAQ / accordion of questions | add `FAQPage` with the exact questions and answers |
+| Blog post / article | `Article` (or `BlogPosting`) with `headline`, `datePublished`, `author`, `image` |
+| Service / product page | `Service` or `Product` — only fields the page actually shows (no made-up ratings or prices) |
+
+```html
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://{{ domain }}/#organization",
+      "name": "{{ Business name }}",
+      "url": "https://{{ domain }}/",
+      "logo": "https://{{ domain }}/assets/images/favicon/site-icon.png",
+      "sameAs": ["{{ social profile URLs from the footer }}"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://{{ domain }}/#website",
+      "url": "https://{{ domain }}/",
+      "name": "{{ Site name }}",
+      "publisher": { "@id": "https://{{ domain }}/#organization" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://{{ domain }}/{{ page }}.html#webpage",
+      "url": "https://{{ domain }}/{{ page }}.html",
+      "name": "{{ Page title }}",
+      "description": "{{ meta description }}",
+      "isPartOf": { "@id": "https://{{ domain }}/#website" }
+    }
+  ]
+}
+</script>
+```
+
+- Valid JSON (no trailing commas, no comments). Check each template once in the
+  [Rich Results Test](https://search.google.com/test/rich-results) or the
+  [Schema Markup Validator](https://validator.schema.org) — zero errors.
+- Leave out a field rather than fill it with a guess.
+
+**AEO / GEO on the page itself** (markup only — the copy is never rewritten, rule 20):
+- Correct heading hierarchy (rule 3) so each section is a clear, quotable block.
+- FAQs are real `<h3>` / `<p>` (or `<details>` / `<summary>`) text in the HTML, not text inside
+  images or JS-only tabs.
+- Business name, address and phone in the footer are plain text (a `<address>` element with
+  `tel:` / `mailto:` links), matching the JSON-LD exactly.
+- Dates use `<time datetime="YYYY-MM-DD">`; lists use `<ul>` / `<ol>`; tables use `<table>`.
+- Descriptive link text ("View pricing plans") — never "click here" / "read more" alone.
+
+### 11.6 Security headers & CSP
+
+Ship the headers in the file the host reads — `_headers` (Netlify / Cloudflare Pages),
+`vercel.json` (Vercel) or `.htaccess` (Apache). Ask which host if it is not known; until then ship
+`_headers` **and** `.htaccess`.
+
+```text
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+```
+
+- Build the CSP from what the site **actually** loads: the pinned cdnjs URLs (§4.4 / §4.5), font
+  host, video embeds, map embeds, the form endpoint (`form-action`), analytics. Remove every host
+  the site does not use; add only hosts the site really calls.
+- No inline `<script>` code and no `on*=""` attributes — all JS lives in `assets/js/`, so
+  `script-src` never needs `'unsafe-inline'`. JSON-LD (`type="application/ld+json"`) is data, not
+  script, and is not blocked.
+- Load the CSP and click through every page in Chrome: **zero CSP errors in the console**. If a
+  host is unknown at build time, ship the policy as `Content-Security-Policy-Report-Only` first
+  and say so in the handover.
+- HSTS only once the live site is on HTTPS (never on `localhost`).
+- Every `target="_blank"` link has `rel="noopener noreferrer"`.
+- External scripts / CSS from a CDN carry `integrity="sha384-…"` + `crossorigin="anonymous"`
+  (take the hash from cdnjs, never invent one).
+- No API keys, tokens, passwords, private URLs or `.env` files in the site, the repo or comments.
+  Form secrets live on the server / form service, never in front-end JS.
+
+### 11.7 Pre-rendering for search engines and AI crawlers
+
+Most AI crawlers do **not** run JavaScript, and Google renders JS late. So:
+
+- Every heading, paragraph, link, image (`<img>` with `src` + `alt`), menu link, FAQ answer and
+  footer detail is in the **HTML file itself**. Sliders, tabs and accordions only *show / hide*
+  content that is already in the HTML — they never fetch it.
+- Shared parts (header, footer) are **written into every page**, not loaded with `fetch()` /
+  `include.js` / iframes. If a build step generates the pages (templating, a small Node script, or
+  a framework such as Astro / Next / Vite), it must output **static, fully rendered HTML** per page
+  (SSG / pre-rendering) — never a blank `<div id="app">` filled in by JS.
+- Every page has a real URL (`page.html`), linked with a normal `<a href>` — no JS-only
+  navigation, no `#!` routes.
+- **Check:** `curl -s https://{{ domain }}/{{ page }}.html` (or view-source / Chrome with JS
+  disabled) shows the full content, title, meta, canonical and JSON-LD of every page.
+
+### 11.8 `npm audit` — zero vulnerabilities
+
+If the project has a `package.json` (build tooling, image conversion, the QA scripts):
+
+- Run `npm audit` before handover. The result must be **`found 0 vulnerabilities`**.
+- Fix with `npm audit fix`, or by updating / replacing the package. Use `npm audit fix --force`
+  only after reading what it upgrades, then re-test the build.
+- Commit `package-lock.json`. Never ship `node_modules/`, `package.json` scripts or dev tooling to
+  the live server — only the built site files.
+- If a vulnerability truly cannot be fixed (no patched version), write it in the handover: the
+  package, severity, why it cannot be fixed, and why it does not reach the live site.
+
+### 11.9 SEO / AEO / GEO & security QA (per page, and in the Final Round)
+
+- [ ] Unique title (50–60 chars) and description (140–160 chars); canonical = `og:url` = sitemap URL
+- [ ] Open Graph + Twitter card present; OG image 1200 × 630 loads
+- [ ] JSON-LD valid, matches visible content, zero errors in the validator
+- [ ] Page is in `sitemap.xml` and `llms.txt` (or correctly left out if noindex)
+- [ ] `robots.txt` allows the site and AI crawlers, lists the sitemap, blocks only `global.html` / dev folders
+- [ ] `global.html` and `404.html` are `noindex`
+- [ ] Full content visible in view-source / with JS disabled (pre-rendered)
+- [ ] Security headers present (check the response in Chrome DevTools → Network); zero CSP errors
+- [ ] `target="_blank"` links have `rel="noopener noreferrer"`; no secrets in the code
+- [ ] `npm audit` → `found 0 vulnerabilities` (if the project has a `package.json`)
 ````
 
 ---
@@ -1566,7 +1851,8 @@ Chrome — responsive **and** functionality.*
 6. Check `Design/EXPORT-LOG.md` — every node must say `ok`. Nothing from the design is missing on the
    site.
 7. Report: what was detected, what was generated, what still needs the user's input (usually real
-   copy, real images and real URLs).
+   copy, real images and real URLs — plus the live domain, host, and any SEO / schema facts
+   marked `MISSING — ask` in §11).
 8. When the **whole site** is built, run the **§10 Final Round** of the generated `CLAUDE.md` —
    `FINAL-QA.md`, design match 100% to Figma / PDF, responsive, functionality, content and links —
    before handing over.
@@ -1599,4 +1885,10 @@ Chrome — responsive **and** functionality.*
 | Retyping copy from a screenshot, or writing "Lorem ipsum" / made-up copy | Use the exact text from `Design/CONTENT.md` (Phase 1A.0 step 5, §1 rule 20). |
 | Figma prototype animation ignored | Write it in `Design/ANIMATIONS.md` and map it to a §8 preset (Phase 1A.0). |
 | A blank browser tab, or a favicon made from the full wordmark | Favicon = the logo icon (mark), square, sharp, linked on every page (§1 rule 19). |
+| Same title / description on every page, or a `localhost` canonical | Unique metadata per page; absolute canonical on the live domain (§11.1). |
+| Schema with a made-up rating, address or FAQ | JSON-LD only repeats what is visible on the page (§11.5). Missing facts are asked. |
+| Header / footer loaded with `fetch()` or a JS include | Crawlers and AI bots don't run it. Write it into every page (§11.7). |
+| `robots.txt` with `Disallow: /` copied from staging | Production must allow the site and AI crawlers (§11.3). |
+| CSP that breaks GSAP / Slick, or `'unsafe-inline'` added for scripts | List the real CDN hosts; keep JS in files, never inline (§11.6). |
+| Handing over with `npm audit` warnings | Fix to `found 0 vulnerabilities`, or document why it can't be fixed (§11.8). |
 | A page without the DeveloperAI meta tag | Every page `<head>` gets `<meta name="DeveloperAI" content="Developer Skill">` by default (§1 rule 18). |
