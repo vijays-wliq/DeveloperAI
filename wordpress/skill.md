@@ -958,6 +958,8 @@ Redirects
 
 If an SEO plugin exists, integrate with it instead of duplicating its functionality.
 
+Full rules — metadata, sitemap, `robots.txt`, `llms.txt`, JSON-LD, pre-rendering, security headers / CSP and `npm audit` → **§120**.
+
 ---
 
 # 30. URL MIGRATION
@@ -1070,7 +1072,7 @@ Custom PHP WordPress Theme
 
 Do not convert every HTML section into Elementor widgets unless explicitly requested. Editable
 sections come from the page builder chosen in §108 (ACF Flexible Content / Gutenberg ACF Blocks /
-Both). If the user asks for Elementor, use `CLAUDE-ELEMENTOR-WORDPRESS-CONVERSION-EXPERT.md` instead.
+Both). If the user asks for Elementor, use the Elementor skill, `elementor/skill.md`, instead.
 
 The existing HTML should remain the source of truth for the frontend.
 
@@ -1934,6 +1936,8 @@ Before declaring the project complete:
 - [ ] Image ALT works.
 - [ ] URLs are correct.
 - [ ] Redirects work.
+- [ ] SEO / AEO / GEO in place: unique metadata, canonical, OG, valid JSON-LD, XML sitemap, `robots.txt` with AI crawlers, `llms.txt` (§120).
+- [ ] Every template is pre-rendered — full content in view-source / with JS disabled (§120.6).
 
 ## Security
 
@@ -1944,6 +1948,8 @@ Before declaring the project complete:
 - [ ] Capability checks implemented.
 - [ ] No credentials in source.
 - [ ] No debug output.
+- [ ] Security headers + CSP sent on the front end; zero CSP violations (§120.7).
+- [ ] `npm audit` → `found 0 vulnerabilities` where the theme has a `package.json` (§120.8).
 
 ## Performance
 
@@ -1994,7 +2000,8 @@ saying "done". It catches what the per-section lists miss.*
 6. **Linking:** every clickable element opens the right page (§116); no `#`, empty, `.html`,
    staging or localhost links; no 404; external links open in a new tab.
 7. **Images & icons:** all from the design export, sharp, WebP, alt text set, Media Library once (§105).
-8. **SEO & `<head>`:** unique title and meta description per page, one `<h1>`, DeveloperAI meta tag
+8. **SEO / AEO / GEO, security & `<head>`:** canonical, OG, valid JSON-LD, XML sitemap, `robots.txt`,
+   `llms.txt`, pre-rendered content, security headers / CSP and `npm audit` clean (§120.9). Also: unique title and meta description per page, one `<h1>`, DeveloperAI meta tag
    and favicon on every page (§112, §115).
 9. **Accessibility:** landmarks, heading order, alt text, form labels, visible focus, colour contrast
    measured.
@@ -3855,3 +3862,174 @@ Every page and every section is checked against the original HTML site before it
    links and section order without code.
 7. Fix the drift, then report: what was checked, what was fixed, what still needs the user's input
    (usually real copy, real images and real URLs). Then run the §70 final QA.
+
+---
+
+# 120. SEO / AEO / GEO, PRE-RENDERING & SECURITY (MANDATORY)
+
+*Part of every build, from the first template — not bolted on at the end. **SEO** = ranking in
+search engines. **AEO** (answer engine optimisation) = featured snippets, "People also ask", voice
+answers. **GEO** (generative engine optimisation) = being read and cited by AI tools such as
+ChatGPT, Perplexity, Gemini and Claude.*
+
+**Never invent data.** Titles, descriptions, business name, address, phone, opening hours, social
+links, ratings, prices and FAQs come from the design / client content. Anything missing goes in
+the handover report as `MISSING — ask`.
+
+### 120.1 Metadata — every page, post, CPT and archive
+
+- **SEO plugin active (Yoast / Rank Math)** → it owns title, meta description, canonical, robots
+  meta, Open Graph, Twitter card and schema. Fill them for every page / post / CPT (the importer
+  sets `seo_title` / `seo_description`). The theme outputs **none** of these itself — no
+  duplicate tags.
+- **No SEO plugin** → the theme adds `title-tag` support and outputs, through `wp_head`: meta
+  description (from an ACF / excerpt field), `<link rel="canonical">` (`wp_get_canonical_url()`),
+  Open Graph (`og:type`, `og:title`, `og:description`, `og:url`, `og:image` 1200 × 630, `og:site_name`)
+  and `twitter:card` = `summary_large_image`.
+- Title 50–60 characters, description 140–160, unique per page. Canonical, `og:url` and the
+  sitemap URL are identical and absolute on the live domain.
+- Style guide, thank-you, staging and test pages → `noindex, nofollow` through the `wp_robots`
+  filter, and kept out of the XML sitemap and `llms.txt`.
+- **Staging:** Settings → Reading → "Discourage search engines" **on**. **Launch:** switch it
+  **off** and confirm `/robots.txt` no longer says `Disallow: /`.
+
+### 120.2 XML sitemap
+
+Use the SEO plugin's sitemap, or WordPress core `/wp-sitemap.xml` (§107). Exclude noindex
+pages, the style guide page, attachment pages and empty taxonomies. Open it after the build:
+every public page / post / CPT URL is there, with the Post name permalink.
+
+### 120.3 `robots.txt` — virtual, through the `robots_txt` filter
+
+Do not upload a physical `robots.txt` (it hides the WordPress / SEO-plugin one). Add the AI
+crawler rules and the sitemap line through the filter (or the SEO plugin's robots editor):
+
+```php
+function {prefix}_robots_txt( $output, $public ) {
+	if ( ! $public ) {
+		return $output; // staging: leave WordPress' "Disallow: /" alone
+	}
+	$output .= "\n# AI search and answer engines — allowed by default (GEO)\n";
+	foreach ( array( 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended' ) as $bot ) {
+		$output .= "User-agent: {$bot}\n";
+	}
+	$output .= "Allow: /\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n";
+	$output .= "\nSitemap: " . esc_url( home_url( '/wp-sitemap.xml' ) ) . "\n"; // or the SEO plugin's sitemap_index.xml
+	return $output;
+}
+add_filter( 'robots_txt', '{prefix}_robots_txt', 10, 2 );
+```
+
+- AI crawlers are **allowed by default**. If the client wants to opt out of AI training, ask which
+  bots to block — never decide it for them.
+- Never block `/wp-content/` CSS, JS or images.
+
+### 120.4 `llms.txt` (GEO)
+
+A Markdown file served at `https://<domain>/llms.txt` ([llmstxt.org](https://llmstxt.org)
+format): `# Site name`, a `> one-line summary` of who the business is and what it offers, then
+`## Main pages` with `- [Page](absolute URL): one-line description` for each key page, and
+`## Optional` for blog / secondary pages. Facts from the site content only.
+
+- Serve it from the theme so it moves with the site: a rewrite rule (`init` →
+  `add_rewrite_rule( '^llms\.txt$', 'index.php?{prefix}_llms=1', 'top' )`) + `template_redirect`
+  that prints the file with `Content-Type: text/plain; charset=utf-8`, built from the published
+  pages and menus — so a new page appears automatically. Or use Yoast / Rank Math's own `llms.txt`
+  feature when the active version has it. Flush permalinks once after adding the rule.
+- Never list noindex, thank-you, style guide or test pages.
+
+### 120.5 JSON-LD structured data (SEO + AEO + GEO)
+
+- **SEO plugin active** → set its Site Representation (Organization / LocalBusiness / Person, name,
+  logo, social profiles) and per-type schema (Article for posts, WebPage for pages). Add only the
+  pieces it does not cover (for example `FAQPage`), hooked into the plugin's graph
+  (`wpseo_schema_graph_pieces` / `rank_math/json_ld`) — never a second competing `@graph`.
+- **No SEO plugin** → the theme prints one `<script type="application/ld+json">` per page in
+  `wp_head`, built with `wp_json_encode()`: `Organization` (or a `LocalBusiness` subtype) +
+  `WebSite` on the front page, `WebPage` + `BreadcrumbList` on every page, `Article` / `BlogPosting`
+  on single posts.
+- **FAQ sections** → `FAQPage` built from the same ACF repeater / widget items that render the
+  visible questions and answers (§108 page builder sections), so schema and page can never drift apart.
+- Every value matches text that is **visible on the page** — no made-up ratings, reviews, prices
+  or addresses. Test each template in the [Rich Results Test](https://search.google.com/test/rich-results)
+  / [Schema Markup Validator](https://validator.schema.org): zero errors.
+
+**AEO / GEO on the page itself** (markup only — the copy is never rewritten): correct H1–H6 order;
+FAQ answers as real text in the HTML; business name, address and phone as plain text in an
+`<address>` with `tel:` / `mailto:` links, matching the schema; `<time datetime>` on post dates;
+descriptive link text, never "click here" alone.
+
+### 120.6 Pre-rendering for search engines and AI crawlers
+
+WordPress renders on the server — keep it that way. Most AI crawlers do **not** run JavaScript.
+
+- Every heading, text, image (`<img>` with `src` + `alt`), link, menu, FAQ answer, tab / accordion
+  panel and slider slide is in the **server-rendered HTML**. JS only shows / hides it — it never
+  loads content by AJAX / REST on page load (no "load more" as the only way to reach posts:
+  paginated URLs must exist too).
+- No lazy-loading of text or whole sections by JS; images use native `loading="lazy"` only.
+- If a caching plugin is used, page cache serves the full HTML to bots too.
+- **Check:** `curl -s <page URL>` (or view-source / Chrome with JS disabled) shows the full
+  content, title, meta, canonical and JSON-LD of every template.
+
+### 120.7 Security headers & CSP
+
+Sent once, from the theme (`send_headers` hook) or the server (`.htaccess` / Nginx / host panel) —
+not both:
+
+```php
+function {prefix}_security_headers() {
+	if ( is_admin() ) {
+		return;
+	}
+	header( 'X-Content-Type-Options: nosniff' );
+	header( 'X-Frame-Options: SAMEORIGIN' );
+	header( 'Referrer-Policy: strict-origin-when-cross-origin' );
+	header( 'Permissions-Policy: camera=(), microphone=(), geolocation=()' );
+	if ( is_ssl() ) {
+		header( 'Strict-Transport-Security: max-age=31536000; includeSubDomains' );
+	}
+	header( "Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'" );
+}
+add_action( 'send_headers', '{prefix}_security_headers' );
+```
+
+- Build the CSP from what the site **actually** loads (CDNs, fonts, video / map embeds, form plugin
+  reCAPTCHA / Turnstile, analytics, WooCommerce payment gateways). Start as
+  `Content-Security-Policy-Report-Only`, click through every template in Chrome, fix every
+  violation, then switch the header name to `Content-Security-Policy`. WordPress, page builders
+  and plugins print inline scripts, so `'unsafe-inline'` in `script-src` is usually needed —
+  write that down in the handover instead of breaking the site.
+- Never send headers that break `wp-admin`, the Customizer or the page builder editor (the
+  `is_admin()` check above; test the editor after enabling).
+- HSTS only once the live site is on HTTPS.
+- Plus the PHP security rules already in this file: escape output, sanitize input, nonces,
+  capability checks, no credentials in source, `WP_DEBUG` off on live, `DISALLOW_FILE_EDIT` on,
+  XML-RPC off unless needed, `rel="noopener noreferrer"` on new-tab links.
+
+### 120.8 `npm audit` / `composer audit` — zero vulnerabilities
+
+If the theme has a `package.json` (Sass, build tools, image tools, QA scripts):
+
+- Run `npm audit` before handover: **`found 0 vulnerabilities`**. Fix with `npm audit fix` or by
+  updating / replacing the package; `npm audit fix --force` only after reading what it upgrades,
+  then rebuild and re-test.
+- Commit `package-lock.json`; never ship `node_modules/`, source maps with secrets, or dev tooling
+  in the theme zip / live server — only the built files.
+- If the theme has a `composer.json`, `composer audit` must also report no advisories.
+- Plugins and WordPress core are on their latest stable versions; no nulled or abandoned plugins.
+- Anything that truly cannot be fixed → write it in the handover: package, severity, why, and why
+  it does not reach the live site.
+
+### 120.9 QA
+
+- [ ] Every page / post / CPT has a unique title + description; canonical = `og:url` = sitemap URL
+- [ ] Open Graph + Twitter card present; OG image 1200 × 630 loads
+- [ ] Exactly one set of meta / canonical / OG tags per page (no theme + plugin duplicates)
+- [ ] JSON-LD valid (zero validator errors) and matches visible content; FAQ schema = visible FAQ
+- [ ] XML sitemap lists every public URL and no noindex page
+- [ ] `/robots.txt` allows the site and the AI crawlers and lists the sitemap; "Discourage search engines" is **off** on live
+- [ ] `/llms.txt` loads as plain text and lists the key pages with live URLs
+- [ ] Full content visible in view-source / `curl` / JS disabled on every template (pre-rendered)
+- [ ] Security headers present on the front end (Chrome DevTools → Network); zero CSP violations; editor and `wp-admin` still work
+- [ ] `npm audit` → `found 0 vulnerabilities` (and `composer audit` clean) where the theme has them

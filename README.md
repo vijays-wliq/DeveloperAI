@@ -4,30 +4,55 @@ Instruction docs that Claude Code follows to build websites — from a Figma des
 HTML to a WordPress theme (custom PHP / ACF, or Elementor). Lessons from real builds are added to
 these docs as new rules, so every next build starts from them.
 
-## Instruction docs
+## Skills — one folder per skill
 
-| File | Use it for |
+```
+Developer AI/
+├── html/        skill.md  +  HTML-Design-Skill.pdf              Figma → HTML
+├── wordpress/   skill.md  +  WordPress-ACF-Skill.pdf            HTML → custom WordPress theme (PHP + ACF PRO)
+├── elementor/   skill.md  +  WordPress-Elementor-Skill.pdf      HTML → WordPress + Elementor Pro
+├── theme/       skill.md  +  WordPress-Theme-Based-Skill.pdf    existing WordPress theme → client site
+├── MasterWP/    skill.md  +  Master-WordPress-Build-Skill.pdf   Figma → WordPress directly (any page builder)
+├── QA/          skill.md  +  QA-Skill.pdf  +  qa-kit/           website QA for any HTML / WordPress site
+└── time line/   build-time reports
+```
+
+Each folder has the **skill** (`skill.md`, the file Claude follows) and its **PDF** (the human guide:
+purpose, project folder structure, full steps, master prompt, final checks).
+
+| Folder | Use it for |
 |---|---|
-| [`PROJECT-BOOTSTRAP.md`](PROJECT-BOOTSTRAP.md) | **Figma → HTML.** One-time setup for an empty project folder. Builds a token-driven front-end starter (`vendor.css`, `global.html`, `CLAUDE.md`, folder structure) from the Figma file. |
-| [`CLAUDE-WORDPRESS-CONVERSION-EXPERT.md`](CLAUDE-WORDPRESS-CONVERSION-EXPERT.md) | **HTML → custom WordPress theme** (PHP + ACF PRO). Includes the page builder choice — ACF Flexible Content / Gutenberg (ACF Blocks) / Both (§108), forms plugin choice (§109), ACF PRO only (§110) and ACF local JSON + sync (§111). |
-| [`CLAUDE-ELEMENTOR-WORDPRESS-CONVERSION-EXPERT.md`](CLAUDE-ELEMENTOR-WORDPRESS-CONVERSION-EXPERT.md) | **HTML → WordPress with Elementor.** Main rule (§96): the Elementor site must match the HTML site visually and functionally. |
-| [`wordpress_theme_developer_brief.md`](wordpress_theme_developer_brief.md) | Finishing a site on an **existing WordPress theme** to the client's requirements. |
-| [`CLAUDE-QA.md`](CLAUDE-QA.md) | **Website QA** on its own, for any HTML or WordPress site: design compare, company QA checklist, `BUGS.md`, verify loop, final round. |
+| [`html/`](html/skill.md) | **Figma → HTML.** One-time setup for an empty project folder. Builds a token-driven front-end starter (`vendor.css`, `global.html`, `CLAUDE.md`, folder structure) from the Figma file. |
+| [`wordpress/`](wordpress/skill.md) | **HTML → custom WordPress theme** (PHP + ACF PRO). Page builder choice — ACF Flexible Content / Gutenberg (ACF Blocks) / Both (§108), forms plugin (§109), ACF PRO only (§110), ACF local JSON + sync (§111). |
+| [`elementor/`](elementor/skill.md) | **HTML → WordPress with Elementor Pro.** Main rule (§96): the Elementor site must match the HTML site visually and functionally. |
+| [`theme/`](theme/skill.md) | Finishing a site on an **existing WordPress theme** to the client's requirements. |
+| [`MasterWP/`](MasterWP/skill.md) | **Figma → WordPress** with no HTML step, with any page builder. |
+| [`QA/`](QA/skill.md) | **Website QA** on its own, for any HTML or WordPress site: design compare, company QA checklist, `BUGS.md`, verify loop, final round. `qa-kit/` holds the measured checks (Figma match, responsive, menu, semantics, links). |
 
-## Other files
+### Built into every skill — SEO / AEO / GEO, pre-rendering & security
 
-- `Skill-PDFs/` — PDF versions of the four skills: HTML Design, WordPress ACF, WordPress Elementor,
-  WordPress Theme-Based.
-- `HTML-Build-Time-Report.html` — build-time report for the HTML build with `PROJECT-BOOTSTRAP.md`.
-- `All-Skills-Build-Time-Report.html` — build-time report for all four skills with Claude Code.
+| Skill | Section |
+|---|---|
+| `html/skill.md` | generated `CLAUDE.md` rules 21–24 + §11 |
+| `wordpress/skill.md` | §120 |
+| `elementor/skill.md` | §152 |
+| `MasterWP/skill.md` | D116 |
+| `theme/skill.md` | Rules 11–13 |
+| `QA/skill.md` | checklist E (SEO) + E2 (Security) |
+
+SEO / AEO / GEO metadata (title, description, canonical, Open Graph, JSON-LD), `sitemap.xml`,
+`robots.txt` (AI crawlers allowed), `llms.txt`, content pre-rendered for search engines and AI
+crawlers, CSP + security headers, and zero `npm audit` vulnerabilities.
 
 ## How to use
 
-1. Copy the right instruction doc into the project folder (next to the Figma link or the HTML site).
-2. Tell Claude Code to follow it.
-3. For WordPress builds, answer the questions asked at the start: page builder (§108) and forms
+1. Open the skill's PDF and create the project folder exactly as it shows.
+2. Copy the skill's `skill.md` into the project folder it names (`HTML/skill.md`,
+   `Wordpress/skill.md`, `MasterWP/skill.md` or `QA/skill.md`).
+3. Fill in the PDF's master prompt and paste it into Claude Code, opened in the project root.
+4. For WordPress builds, answer the questions asked at the start: page builder (§108) and forms
    plugin (§109).
-4. Put the site login in `login.md` in the project folder (§110). **Never commit `login.md`.**
+5. Put the site login in `login.md` in the project folder (§110). **Never commit `login.md`.**
 
 ---
 
