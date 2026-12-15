@@ -1,0 +1,158 @@
+/* ====== GLOBAL TOKENS — generated from TOKENS-STANDARD.md ======
+   Colours / families / weights below are Burke's values: REPLACE per project (Phase 2–3).
+   Scale, step-downs and breakpoints are the agency standard: do not edit per project.
+   Seven breakpoints; 1599.98 / 1439.98 / 1199.98 / 575.98 inherit the nearest larger sheet column. */
+
+:root {
+  /* ---- COLOURS (per project) ---- */
+  --white: #ffffff;
+  --darkGray: #151515;
+  --purple: #6a1e74;
+  --darkPurple: #3e1051;
+  --lightPurple: #873299;
+  --beige: #fffbf9;
+  --darkBeige: #f5f1f0;
+  --green: #89b66d;
+  --orange: #f15a29;
+  /* role aliases */
+  --ink: var(--darkGray);
+  --text: var(--ink);
+  --primary: var(--purple);
+
+  /* ---- FONT FAMILIES (per project) ---- */
+  --font-display: "Tobi Pro", Georgia, serif;
+  --font-body: "Neue Kabel", system-ui, sans-serif;
+
+  /* ---- FONT WEIGHTS (per project: only weights the design uses) ---- */
+  --fW-regular: 400;
+  --fW-medium: 500;
+  --fW-bold: 700;
+  /* --fW-kabel-medium: 600;   Burke only: Neue Kabel "Medium" renders as 600 */
+
+  /* ---- FONT SIZE — desktop ---- */
+  --fontsize-120: 120px;
+  --fontsize-80: 80px;
+  --fontsize-60: 60px;
+  --fontsize-50: 50px;
+  --fontsize-40: 40px;
+  --fontsize-30: 30px;
+  --fontsize-24: 24px;
+  --fontsize-20: 20px;
+  --fontsize-18: 18px;
+  --fontsize-16: 16px;
+  /* --fontsize-14: 14px;   add only if the design uses it */
+
+  /* ---- LINE HEIGHT (fixed per size) ---- */
+  --lh-120: 1.085;
+  --lh-80: 1.13;
+  --lh-60: 1.16;
+  --lh-50: 1;
+  --lh-40: 1.25;
+  --lh-30: 1.34;
+  --lh-24: 1.42;
+  --lh-20: 1.5;
+  --lh-18: 1.55;
+  --lh-16: 1.25;
+  --bodyLh: var(--lh-20);
+
+  /* ---- SPACING — desktop ---- */
+  --s4: 4px;
+  --s8: 8px;
+  --s10: 10px;
+  --s15: 15px;
+  --s20: 20px;
+  --s30: 30px;
+  --s40: 40px;
+  --s50: 50px;
+  --s80: 80px;
+  --s100: 100px;
+  --s150: 150px;
+  --sectionGap: var(--s100);
+  --sectiongapHalf: var(--s50);
+
+  /* ---- CONTAINER (PER PROJECT: detect from the design, values below are Burke's) ---- */
+  --container: 1920px;
+  --gutter: 100px; /* content width = container - 2 * gutter = 1720 */
+  --container-pad: 24px; /* container left/right padding — design-specific; 0 if the design has none */
+
+  /* ---- GEOMETRY / MOTION (radii per project; rest fixed) ---- */
+  --r-full: 9999px;
+  --z-sticky: 200;
+  --z-drop: 210;
+  --z-modal: 300;
+  --ease: 0.25s ease;
+  --ease-out: 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
+  --transition: all 0.3s ease-in-out;
+}
+
+/* Container/gutter steps below are Burke's. Replace them with the project's own artboard values. */
+/* ≤1599.98 — Desktop values; container only */
+@media (max-width: 1599.98px) { :root { --container: 1845px; } }
+/* ≤1439.98 — Desktop values; container only */
+@media (max-width: 1439.98px) { :root { --container: 1765px; } }
+
+/* ≤1365.98 — LAPTOP column */
+@media (max-width: 1365.98px) {
+  :root {
+    --container: 1615px;
+    --fontsize-120: 80px;
+    --fontsize-80: 60px;
+    --fontsize-60: 50px;
+    --fontsize-50: 40px;
+    --fontsize-40: 36px;
+    --fontsize-30: 26px;
+    --fontsize-24: 22px;
+    --s150: 100px;
+    --s100: 80px;
+    --s80: 60px;
+  }
+}
+
+/* ≤1199.98 — inherits LAPTOP; container only */
+@media (max-width: 1199.98px) { :root { --container: 1460px; } }
+
+/* ≤991.98 — TABLET column */
+@media (max-width: 991.98px) {
+  :root {
+    --container: 960px;
+    --gutter: 50px;
+    --fontsize-120: 60px;
+    --fontsize-80: 40px;
+    --fontsize-60: 30px;
+    --fontsize-50: 28px;
+    --fontsize-40: 24px;
+    --fontsize-30: 22px;
+    --fontsize-24: 20px;
+    --fontsize-20: 18px;
+    --s150: 80px;
+    --s100: 80px;
+    --s80: 50px;
+    --s50: 40px;
+  }
+}
+
+/* ≤767.98 — MOBILE column */
+@media (max-width: 767.98px) {
+  :root {
+    --container: 100%;
+    --gutter: 30px;
+    --fontsize-120: 60px;
+    --fontsize-80: 40px;
+    --fontsize-60: 30px;
+    --fontsize-50: 24px;
+    --fontsize-40: 20px;
+    --fontsize-30: 18px;
+    --fontsize-24: 16px;
+    --fontsize-20: 16px;
+    --fontsize-18: 16px;
+    --s150: 60px;
+    --s100: 60px;
+    --s80: 40px;
+    --s50: 40px;
+    --s40: 30px;
+    --s30: 20px;
+  }
+}
+
+/* ≤575.98 — inherits MOBILE; gutter only */
+@media (max-width: 575.98px) { :root { --gutter: 20px; } }
