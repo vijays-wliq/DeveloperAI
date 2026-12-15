@@ -332,12 +332,20 @@ of 17.6px. Normalising turns that into a scale a human can hold in their head.
 ## A5.1 Global normalisation rules
 
 - **Round every px to a whole number.** `17.6px → 18px`.
-- **Snap to the nearest 5** for anything ≥ 20px (spacing, large type). `33px → 35px`, `62px → 60px`.
-  Below 20px **never snap** — keep whole px (`4, 8, 10, 12, 14, 16, 18`). This rule applies
-  everywhere, including the responsive step-down in A5.8.
+- **Desktop typography = exactly as Figma.** On the desktop artboard keep the Figma font-size,
+  weight, line-height and letter-spacing as designed — `72px` stays `--f72: 72px`, never 70. Only
+  round measured decimals to a whole px (`17.6 → 18`). The token name = the desktop px. Snapping is
+  used only for the **tablet / mobile step-downs** (A5.8), never to change a desktop font size.
+- **Snap to the nearest 5** for anything ≥ 20px applies to **spacing** (and to the responsive
+  step-down results in A5.8) — not to desktop font sizes. `33px → 35px`, `62px → 60px`. Below 20px
+  **never snap** — keep whole px (`4, 8, 10, 12, 14, 16, 18`).
+- **Frequency beats snapping.** A value the design uses repeatedly is a deliberate design value:
+  keep it exact as its own token, even if it is off the usual scale (e.g. spacing `74` used 12×).
+  Snap only noise: measured decimals and one-offs. Never change a frequent value silently — list it in
+  `TOKENS.md` "Needs your confirmation" with its count and ask (keep / snap to which step).
 - **Merge only fractional drift.** Values that round to the same whole px are one token
   (`15.8 → 16`, `16.2 → 16`). **Never merge two distinct whole-px values** — `12 / 14 / 16` type and
-  `8 / 10` spacing stay separate tokens. Snap-to-5 above 20px is the only other merge allowed.
+  `8 / 10` spacing stay separate tokens. Snap-to-5 for spacing ≥ 20px is the only other merge allowed.
 - **Drop one-offs.** A value used **once** in the whole design is not a token; it is a mistake or a
   detail. Fold it into the nearest neighbour. Exception: the single largest display size, which is
   usually a deliberate hero number.
@@ -359,6 +367,33 @@ of 17.6px. Normalising turns that into a scale a human can hold in their head.
 - Build the Google Fonts URL from the families and the weights actually present. Do not request
   weights the design never uses. It is enqueued in `inc/enqueue.php` (A7.6), never as a hard-coded
   `<link>`.
+
+## A5.2a Font check (mandatory, every project)
+
+List every font family the design uses — weights, sizes, where it is used (role), which pages /
+frames, and one sample text — and give each a status:
+
+- **LOCAL** — the font files are in the project's fonts folder (or the user supplied them) → copy
+  only the weights used to `assets/fonts/` and write `@font-face` (woff2 first, `font-display: swap`).
+- **GOOGLE** — a Google font → enqueued in `inc/enqueue.php` (A7.6) with only the weights that have a token (A5.3b). Confirm the
+  family exists on fonts.google.com.
+- **UNKNOWN** — not local, not Google → **ask the user** at Phase 3: Adobe Fonts (needs the kit ID)?
+  custom / paid (needs the files)? design mistake (which font instead)? Until answered, use the
+  fallback stack and mark it `missing font` in `TOKENS.md`.
+
+**Style Guide families are the intended system.** Fonts that appear only in pages and not in the
+Style Guide are listed separately as *"odd fonts — confirm"*.
+
+**Role-based font rule.** A font that appears on only 1–2 pages / a few nodes and is not in the
+Style Guide is treated as a design inconsistency: use the font that is **globally dominant for that
+role** across all pages — buttons / links / labels / body copy → the body face; headings → the
+display face. Keep the design's size, weight and line-height; only the family changes.
+
+- Log every such swap in `TOKENS.md` under **"Font substitutions (role rule)"** — node text, page,
+  design font → used font — so the user can see and veto it.
+- A font used widely and systematically (e.g. a whole nav) is **not** an inconsistency — ask the
+  user instead of applying the rule.
+- **Never substitute a font silently.** Font files always live in `assets/fonts/`.
 
 ## A5.3 Type scale — three tiers
 
@@ -387,6 +422,49 @@ h5, h6 = the two label-ish sizes, in the body font
 p  = the most frequent paragraph size
 body = the most frequent UI/label size
 ```
+
+## A5.3b Font weights — tokens, per font family
+
+Weights are tokens too — section CSS never writes `font-weight: 600`, it writes
+`font-weight: var(--fW-semibold)`.
+
+**The weights come from the design, per font family — there is no fixed set.** Take the
+`(family, weight)` pairs from the TYPE bucket (Phase 1) and emit a token only for a weight the design
+actually uses. Names come from this vocabulary (use only the ones that appear):
+
+```
+thin 100 · extra-light 200 · light 300 · regular 400 · medium 500 · semibold 600 ·
+bold 700 · extra-bold 800 · black 900 (Heavy)
+```
+
+```css
+/* Font Weight Variables — example for a design that uses 400 / 500 / 700 */
+--fW-regular: 400;
+--fW-medium: 500;
+--fW-bold: 700;
+```
+
+Rules:
+- **Token name = the weight's name, value = the CSS number.** `--fW-semibold` is 600.
+- **Each font family has its own weight list.** The display face may ship Regular + Bold while the
+  body face ships Light + Regular + Medium + Bold. Build the list per family from the design.
+- **Both families map a name to the same number → one shared token** (`--fW-bold: 700`).
+  **The same name maps to different numbers across families → scope it by family slug:**
+  ```css
+  --fW-medium: 500;            /* body family */
+  --fW-kabel-medium: 600;      /* display family: its "Medium" file renders as 600 */
+  ```
+  Headings use the family-scoped token, body text uses the shared one.
+- **Figma name → CSS number is a per-family mapping, not a constant.** Figma may report
+  `fontWeight: 500` for "Medium" while the webfont actually loaded renders "Medium" at another number.
+  Check which weights the real font files / Google Fonts request provide and set the token to the
+  number that renders the right weight. Never copy the Figma number blindly.
+- List every *(family, Figma style name) → token → CSS number* row in `TOKENS.md` under "Needs your
+  confirmation" (Phase 3).
+- The Google Fonts request (enqueued in `inc/enqueue.php`, A7.6) asks for exactly the weights that
+  have a token — no more.
+- Need a weight later that has no token? Add the token to `:root` first, then use it (same rule as
+  colours).
 
 ## A5.4 Line heights
 
@@ -421,7 +499,8 @@ Emit in this order:
 
 ## A5.6 Spacing
 
-- Take the spacing bucket, snap to 5, drop one-offs → that is the scale.
+- Take the spacing bucket, snap noise to 5, drop one-offs, keep frequent values exact (A5.1) → that
+  is the scale.
 - Emit as `--sp<n>` where **name == value**: `--sp10: 10px`.
 - Always include `--sp4`, `--sp8`, `--sp10`, `--sp15`, `--sp20` even if the design only shows some
   of them; small gaps always turn up later.
@@ -431,6 +510,82 @@ Emit in this order:
 - **`--g40`** = the most frequent grid/flex gap between cards. Keep the historical name `--g40`
   only if the value is 40px; otherwise name it `--g<value>`.
 - **`--container`** = widest content width. **`--gutter`** = artboard side padding.
+- **Gap, not margin.** Space between siblings is always the parent's `gap` (flex / grid, column or
+  row). Never `margin-top` / `margin-bottom` between siblings — no `.title { margin-bottom }`, no
+  `.btn { margin-top }`. If two gaps differ (title → text 30, text → button 50), wrap the pair in an
+  inner flex element with its own `gap`. Analyse the design's spacing first, then pick the wrapper
+  structure. Allowed margins only: `margin-inline: auto`, `margin-top/left: auto` to push an item to
+  the end of a flex container (prefer a `flex: 1` wrapper), and one-off optical fixes (list them).
+- Show the evidence in `TOKENS.md`: per spacing step, how many times it appears in the design.
+
+## A5.6b Interactions & behaviour — read from Figma, never guess
+
+Read the prototype data of every frame (Figma MCP `get_design_context` / `get_metadata`, or the
+`design.json` of an exported frame if one exists) and check it for every project:
+
+- **Interactions** (`ON_HOVER`, `ON_CLICK`, `ON_DRAG`, `AFTER_TIMEOUT` …) and their destination
+  (`transitionNodeID` → e.g. `Property 1=Variant2`). Read the destination variant and diff it against
+  the default one: fills, text colour, borders, sizes, opacity. **That diff is the hover / active /
+  open state.** Transition type + duration + easing → CSS `transition` (Smart Animate 0.3s ease-out =
+  `--ease-out`).
+- **Scroll behaviour:** `STICKY_SCROLLS` on a node → `position: sticky` (usually the header).
+  `FIXED` → `position: fixed`.
+- **Variants much bigger than their default** (e.g. a 1920×569 variant on a nav link) are mega
+  menus / dropdowns / modals: build them as their own component and add them to the style guide page (A8).
+- **Hover states follow the variant geometry:** a hidden white rectangle of 540×440 behind a 540×494
+  card means the white fill sits behind the **image only**, not the title.
+- Tabs and accordions are not in the Figma data unless the prototype wires them — list what you
+  found and ask. Sliders follow the builder rule (A9.1 rule 17) and scroll animations always the
+  `data-anim` presets (A9.8); map each Figma animation to a preset and never invent one.
+- Record every state in `Design/ANIMATIONS.md` and in `TOKENS.md` ("Interactions") with its source
+  node id, and mark anything inferred.
+
+## A5.6c Responsive conventions (the design usually has desktop only)
+
+Unless the design shows otherwise:
+
+- **Header:** logo + search + menu toggle stay on **one row** at every width — never wrap under the
+  logo. Hide the CTA first (≤575.98), shrink the logo, shrink the gaps. The nav becomes a toggled
+  panel at ≤1199.98.
+- **Top bar:** keep the promo text visible (centred); hide the secondary links on mobile.
+- **Footer bottom bar:** on mobile, the legal links (Terms · Accessibility · Privacy) go **above** the
+  copyright line — swap with `flex-direction: column-reverse` (DOM order stays copyright → legal).
+- **Logos** (header and footer) scale down at tablet / mobile (e.g. footer 260 → 200 → 160); never
+  keep a desktop-size logo on a phone.
+- **Footer columns:** 5 → wrap → 2 columns (≤767.98) → 1 column (≤575.98).
+- **No fixed px widths on layout columns** (footer columns, grids): use proportional
+  `flex: <design-width> 1 0` or `fr` so they shrink with the viewport. A fixed width that fits at
+  1920 clips at 1436.
+- **Multi-column footers / grids:** a column with fixed-size children (5 social circles = 290px, a
+  big logo) overflows once its proportional width gets smaller than that. Below ≈1600 give the brand /
+  wide block its own full row and let the other columns share the next row
+  (`flex: 1 1 0; min-width: 160px`); social icon rows get `flex-wrap: wrap`.
+- **`min-height` from the design** (e.g. 614px on a banner) applies on **desktop only**: reset it to
+  `0` at ≤1365.98 and let content + padding set the height. Put modifier / variant overrides
+  **before** the media queries so they cannot beat the reset.
+- **Icons and logos scale down:** feature / number icons 70–80 → 56–60 (≤991.98) → 50 (≤767.98);
+  marquee / partner logos ≈ 0.75 (≤991.98) and ≈ 0.55 (≤575.98). Large hero / footer logos shrink too.
+- **Buttons are never full-width on mobile** — keep `width: max-content` with smaller side padding.
+- **Slider arrows:** at ≤767.98 move them to the **centre-bottom** (below the slides), never beside
+  the title or over the CTA.
+- `overflow-x: auto` forces `overflow-y: auto` → a stray vertical scrollbar. Any scroller needs
+  `overflow-y: hidden` (sliders: A9.1 rule 17).
+- **Test every page at 1920, 1600, 1436, 1233, 1024, 900, 768, 500 and 320** — in-between widths
+  expose overflow the standard breakpoints hide — and confirm: header not wrapped, no horizontal
+  scroll, images and logos in proportion.
+
+## A5.6d Section spacing — each section owns its padding
+
+- **Never** put `gap` / `margin-bottom` on `<main>` or a wrapper to space sections. Every section
+  carries its own vertical padding (`padding-block: var(--sectionGap)`).
+- Full-bleed **bands** (own background): `padding-block` inside the band. Sections that touch in the
+  design simply stack.
+- A gap between two *plain* sections (no background): give the lower section
+  `padding-top: var(--sectionGap)`; give a section `padding-bottom` only when the next block is a band
+  or the footer. A different gap (100 instead of 150) = a different padding on that section, never a
+  negative margin.
+- A section-title block never carries an outer margin; the parent's `gap` spaces it from the content
+  (A5.6).
 
 ## A5.7 Geometry & motion
 
@@ -496,8 +651,30 @@ Write **`TOKENS.md`** in the project folder and stop. It must contain:
 2. Every token as a table: **token name · value · where it came from** (node name / frequency count).
 3. A **"Needs your confirmation"** list — every value that was measured rather than read, every
    near-duplicate you merged, every one-off you dropped.
-4. The semantic mapping (`h1 = --f65`, `p = --f18`, …).
+4. The semantic mapping (`h1 = --f65`, `p = --f18`, …) and the font-weight mapping
+   (family · Figma style name → `--fW-*` token → CSS number, A5.3b).
 5. The step-down table with real numbers filled in.
+6. The font check (A5.2a): every family with its status (LOCAL / GOOGLE / UNKNOWN), "odd fonts —
+   confirm", and "Font substitutions (role rule)".
+7. **Typography confirmation table (mandatory, built from ALL frames / sections, not one page).**
+   First analyse every frame, then show the user one table per text role and wait for the answer
+   **before any global style is written**:
+
+   | Use (role) | Figma value (family · weight · size · line-height) | Used (count · frames) | Suggested token (`--f*` · `--fW-*`) | Why (exact / snapped / role-font rule) | Confirm |
+   |---|---|---|---|---|---|
+
+   - One row per distinct `(family, weight, size, line-height)`; group by role: body / `p`, h1–h6,
+     display / hero, buttons (header vs normal), nav, footer, labels / captions, other.
+   - Always show the **raw Figma value next to your suggestion**. For **desktop the suggestion is the
+     Figma value exactly** (A5.1) — the suggestion column is where you propose the **tablet / mobile
+     step-downs** (A5.8). Never change a frequently used value silently.
+   - State the totals: *N distinct font sizes, N families, N weights used globally*.
+   - List **what the global styles will contain** (`body`, `p`, `h1`–`h6`, display, button / nav
+     text) and which size / weight each maps to, so the user sees what becomes global and what stays
+     section-specific.
+   - Odd fonts and one-offs go in a separate "needs your decision" block (A5.2a).
+   - The user may change any row; update only that row and re-confirm. Only after "confirmed" write
+     the tokens, `vendor.css` and the global heading / body styles.
 
 Then ask: *"Confirm these tokens and I'll build the theme."* **Nothing WordPress-related is built
 before the user approves** — no theme folder, no `vendor.css`, no `functions.php`, no field groups,
@@ -579,6 +756,10 @@ everything else is boilerplate that is identical in every project.
     {{ fixed tier, ascending }}
     {{ fluid tier as clamp(), with a "/* 50 - 40 */" comment showing the real range }}
     {{ display tier }}
+
+    /* FONT WEIGHTS (A5.3b) — only the weights the design uses, per family */
+    {{ --fW-regular: 400; --fW-bold: 700; … }}
+    {{ family-scoped where a family maps a name to another number: --fW-<family>-<name> }}
 
     --bodyLh: {{ }};
     --lhTight: {{ }};
@@ -664,19 +845,19 @@ button {
     transition: var(--transition);
 }
 
-/* The one global vertical rhythm rule. Section padding stacks on top of this,
-   so the real gap between two sections is padding + sectionGap + padding. */
-main section { margin-bottom: var(--sectionGap); overflow-x: clip; }
+/* Each section owns its vertical padding (A5.6d) — no margin or gap on <main>
+   or between sections. */
+main section { overflow-x: clip; }
 
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* ===================================================================
    TYPOGRAPHY
    =================================================================== */
-{{ h1–h4 → display font, weight from Figma, line-height var(--lhTight) }}
-{{ h5–h6 → body font, line-height var(--lhTight) }}
+{{ h1–h4 → display font, font-weight var(--fW-*) per Figma, line-height var(--lhTight) }}
+{{ h5–h6 → body font, font-weight var(--fW-*), line-height var(--lhTight) }}
 {{ p     → body font, size --f<p>, line-height var(--bodyLh) }}
-p + p { margin-top: var(--sp20); }
+p + p { margin-top: var(--sp20); }   /* running text only — the one allowed sibling margin (A5.6) */
 
 /* ===================================================================
    LAYOUT UTILITIES
@@ -703,7 +884,7 @@ p + p { margin-top: var(--sp20); }
 .skip-link:focus {
     width: auto; height: auto;
     padding: var(--sp15) var(--sp25);
-    font-weight: 600; clip: auto;
+    font-weight: var(--fW-semibold); clip: auto;
 }
 
 /* ===================================================================
@@ -751,14 +932,11 @@ p + p { margin-top: var(--sp20); }
 .section-title-wrap {
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    gap: var(--sp10);
-    margin-bottom: {{ --sp<section title gap> }};
+    gap: {{ --sp<title → desc gap> }};   /* space AFTER the block comes from the parent's gap, never a margin */
     text-align: center;
 
-    &:last-child { margin-bottom: 0; }
-
     & .title-eyebrow {
-        font-weight: 700;
+        font-weight: var(--fW-bold);
         text-transform: uppercase;
         color: var(--primary);
     }
@@ -767,7 +945,6 @@ p + p { margin-top: var(--sp20); }
 
     & .section-title-desc {
         max-width: {{ measured desc width }};
-        margin-top: var(--sp10);
         & p { font-size: {{ --f<lead> }}; }
     }
 
@@ -1354,7 +1531,8 @@ List the components that exist on this project's style guide page here (from the
 3. **Use standard heading tags.** One `<h1>` per page, never skip levels. If the visual size ≠ the
    semantic level, keep the correct tag and override the size with a `--f*` token.
 4. **Paragraphs use `<p>`.** Global `p` = `{{ --f<p> }}` / `{{ --font-body }}` (from TOKENS.md).
-5. **Every value comes from a token.** No raw hex, no raw px font-sizes in section CSS.
+5. **Every value comes from a token.** No raw hex, no raw px font-sizes and no raw font-weight
+   numbers in section CSS — weights are `var(--fW-*)` (A9.3).
 6. **Every section gets its own parent class**, and every child element gets its own class.
 7. **Write section CSS with native CSS nesting** under that one parent class (A9.6).
 8. **Responsive only through the 7 fixed breakpoints** (A9.7). No custom breakpoints.
@@ -1397,6 +1575,19 @@ List the components that exist on this project's style guide page here (from the
     ```
 19. **Text comes from `Design/CONTENT.md`.** Every heading, paragraph, label and menu item is the
     exact Figma text, delivered through fields / the importer — never retyped or invented (A2).
+20. **Desktop typography is exactly as Figma** — size, weight, line-height, letter-spacing. Only
+    tablet / mobile step down (A9.7.1). Never round a desktop font size to "look tidier".
+21. **Gap, not margin.** Space between siblings is the parent's `gap`; if two gaps differ, wrap the
+    pair in an inner flex element with its own `gap`. No `margin-top` / `margin-bottom` between
+    siblings (allowed: `margin-inline: auto`, `margin-*: auto` push, `p + p` in running text) (A9.5).
+22. **Each section owns its padding.** No `gap` or margin on `<main>` or a wrapper to space
+    sections; the section's own `padding-block` does it (A9.5).
+23. **Interactions come from the Figma prototype** — hover / active / open states are the diff of
+    the destination variant, sticky / fixed from scroll behaviour. Never guess a state; anything
+    inferred is marked in `TOKENS.md` (A5.6b).
+24. **Follow the responsive conventions in A9.7.3** — header on one row, no fixed column widths,
+    desktop-only `min-height`, scaled logos / icons, no full-width mobile buttons, centred slider
+    arrows on mobile — and test at the 9 widths listed there.
 
 ## A9.2 Colors (from `:root`)
 
@@ -1415,6 +1606,14 @@ Table from TOKENS.md: Token · Family · Used by.
 Fixed: list from TOKENS.md.
 Fluid (`clamp`, auto-scales): table from TOKENS.md — Token · Range.
 Display (stepped down per breakpoint, see A9.7): list from TOKENS.md.
+
+### Font weight tokens
+Table from TOKENS.md: Family · Figma style name · Token · CSS number.
+Section CSS writes `font-weight: var(--fW-*)`, never a number. Need a new weight? Add the token to
+`:root` first, and add the weight to the Google Fonts request / `@font-face` (A7.6).
+
+### Font substitutions (role rule)
+Table from TOKENS.md: Node text · Page · Design font → Used font — or "none" (A5.2a).
 
 ### Line heights
 `--bodyLh` = {{ from TOKENS.md }} (body) · `--lhTight` = {{ from TOKENS.md }} (all headings)
@@ -1474,16 +1673,20 @@ arrow markup and no arrow CSS. Never `content: none` it.
 </section>
 ```
 
-### Vertical rhythm
-`--sectionGap` ({{ from TOKENS.md }}) is **always** the section's `padding-block`.
-⚠️ `vendor.css` also sets `main section { margin-bottom: var(--sectionGap) }`, so the real gap
-between two sections is **padding + {{ --sectionGap }} + padding**. Account for it before adding
-more space.
+### Vertical rhythm — each section owns its padding
+`--sectionGap` ({{ from TOKENS.md }}) is **always** the section's `padding-block`. Never put `gap`
+or margin on `<main>` or a wrapper to space sections.
+- Full-bleed bands (own background): `padding-block` inside the band. Sections that touch simply stack.
+- Gap between two plain sections: the lower one gets `padding-top: var(--sectionGap)`; a section gets
+  `padding-bottom` only when the next block is a band or the footer.
+- A different gap in the design = a different padding on that section, never a negative margin.
 
 ### Spacing scale
 `--sp*` list from TOKENS.md.
-Spacing between blocks is set by the **parent** (`gap`) or a single-direction `margin-bottom` on the
-child. Never mix `margin-top` + `margin-bottom` on siblings.
+Spacing between siblings is **always the parent's `gap`** — never `margin-top` / `margin-bottom`.
+If two gaps differ (title → text 30, text → button 50), wrap the pair in an inner flex element with
+its own `gap`. Allowed margins: `margin-inline: auto`, `margin-*: auto` to push an item to the end of
+a flex row, `p + p` in running text, and listed one-off optical fixes.
 
 ### Radius / Shadow / Z-index / Motion
 Token lists from TOKENS.md.
@@ -1637,6 +1840,24 @@ automatically — **do not re-declare those values in a section.**
 At the **bottom of that section's own file**, under a comment banner, ordered largest → smallest.
 Only write a breakpoint the design actually changes at. Empty queries are not written.
 
+### A9.7.3 Responsive conventions (when the design has desktop only)
+- **Header:** logo + search + menu toggle on **one row** at every width. Hide the CTA first
+  (≤575.98), shrink logo and gaps; nav becomes a toggled panel at ≤1199.98.
+- **Top bar:** promo text stays (centred); secondary links hidden on mobile.
+- **Footer:** columns 5 → wrap → 2 (≤767.98) → 1 (≤575.98). On mobile the legal links sit above the
+  copyright line via `flex-direction: column-reverse`. Below ≈1600 a wide brand block gets its own
+  row; social icon rows `flex-wrap: wrap`.
+- **No fixed px widths on layout columns** — `flex: <design-width> 1 0` or `fr`.
+- **Design `min-height` is desktop-only** — reset to `0` at ≤1365.98; variant overrides go before
+  the media queries.
+- **Logos and icons scale down** (footer logo e.g. 260 → 200 → 160; feature icons 70–80 → 56–60 →
+  50; partner logos ≈ 0.75 at ≤991.98, ≈ 0.55 at ≤575.98).
+- **Buttons are never full-width on mobile** (`width: max-content`).
+- **Slider arrows** move to centre-bottom at ≤767.98.
+- Any scroller with `overflow-x: auto` also gets `overflow-y: hidden`.
+- **Test at 1920, 1600, 1436, 1233, 1024, 900, 768, 500 and 320** — no wrapped header, no
+  horizontal scroll, images and logos in proportion.
+
 ## A9.8 Animation — GSAP 3.12.5 + ScrollTrigger (attribute-driven)
 
 **Setup** — enqueued on every page by `inc/enqueue.php` (A7.6), in the footer, `defer`:
@@ -1770,8 +1991,12 @@ SLIDERS block **and** this table, never inline.
 - [ ] Correct semantic heading order; one `h1` per page
 - [ ] Section title is `.section-title-wrap` — bare `h2`, no class, no `id`, no title CSS (A9.3.1)
 - [ ] Section uses `aria-label` (not `aria-labelledby`)
-- [ ] Zero raw hex, zero raw px font-sizes, zero magic numbers — tokens only
-- [ ] `padding-block: var(--sectionGap)` on the section
+- [ ] Zero raw hex, zero raw px font-sizes, zero raw font-weight numbers, zero magic numbers — tokens only
+- [ ] Desktop font sizes / weights / line-heights match Figma exactly (A9.1 rule 20)
+- [ ] `padding-block: var(--sectionGap)` on the section; no margin / gap between sections (rule 22)
+- [ ] Siblings spaced with the parent's `gap` — no `margin-top` / `margin-bottom` between them (rule 21)
+- [ ] Hover / active / open states match the Figma variants; sticky / fixed as in the prototype (rule 23)
+- [ ] Responsive conventions applied and tested at the 9 widths in A9.7.3 (rule 24)
 - [ ] CSS is one nested block with `&`, max 3 levels, comment banner at the top
 - [ ] Responsive queries at the bottom of the same file, largest → smallest
 - [ ] Every raster image is an optimised `.webp` — no JPG/PNG/GIF shipped
@@ -2731,6 +2956,8 @@ Do not unnecessarily load full-resolution images.
 # B27. RESPONSIVE DESIGN
 
 The WordPress version must match the responsive behavior of the Figma frames (1600 / 900 / 375).
+When the design has desktop frames only, follow the responsive conventions in A9.7.3 (A5.6c) and
+test at 1920, 1600, 1436, 1233, 1024, 900, 768, 500 and 320 px.
 
 Test:
 
@@ -3792,6 +4019,11 @@ Before declaring the project complete:
 - [ ] Tablet tested.
 - [ ] Desktop tested.
 - [ ] Compared with the Figma frames at 1600 / 900 / 375.
+- [ ] Tested at 1920 / 1600 / 1436 / 1233 / 1024 / 900 / 768 / 500 / 320 — header on one row, no
+      horizontal scroll, logos and icons in proportion (A9.7.3).
+- [ ] Desktop typography matches Figma exactly; font weights use `--fW-*` tokens; no font substituted
+      silently (A5.2a, A5.3b).
+- [ ] Siblings use the parent's `gap`; each section owns its padding (A5.6, A5.6d).
 - [ ] Chrome tested (latest version) — QA is Chrome only; no Safari, Firefox or Edge testing.
 
 ## SEO
